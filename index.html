@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>โหลดแอดออน Minecraft Bedrock — Siegfriedmod2</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b14;
+  --bg-2:#0d1528;
+  --card:#111a30;
+  --card-2:#16223f;
+  --fg:#f1f5ff;
+  --mute:#9fb0d3;
+  --line:rgba(130,170,255,.18);
+  --blue:#1463ff;
+  --blue-2:#4f8cff;
+  --soft:rgba(20,99,255,.18);
+  --glow:0 18px 45px rgba(20,99,255,.28);
+  --radius:22px;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--fg);
+  font:400 16px/1.7 "IBM Plex Sans Thai",sans-serif;
+  background:
+    radial-gradient(900px 480px at 50% -10%, rgba(20,99,255,.26), transparent 65%),
+    radial-gradient(600px 380px at 85% 25%, rgba(79,140,255,.12), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, #060911 100%);
+  min-height:100dvh;
+  overflow-x:hidden;
+}
+
+header{
+  position:sticky;
+  top:0;
+  z-index:20;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  background:rgba(7,11,20,.72);
+  border-bottom:1px solid var(--line);
+}
+header .wrap,main{max-width:44rem;margin:auto;padding:1rem 1.25rem}
+header .wrap{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.75rem;
+}
+.brand{display:flex;align-items:center;gap:.65rem;font-weight:700;font-size:1.2rem;letter-spacing:.01em}
+.logo{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(145deg,var(--blue-2),var(--blue) 45%,#0b3da8);
+  box-shadow:0 0 20px rgba(20,99,255,.55);
+  position:relative;
+}
+.logo::after{
+  content:"";position:absolute;inset:6px;border-radius:4px;
+  border:1.5px solid rgba(255,255,255,.35);
+}
+.pill-badge{
+  font-size:.78rem;padding:.28rem .7rem;border-radius:999px;
+  background:var(--soft);color:#9ec2ff;border:1px solid rgba(79,140,255,.35);
+}
+
+/* Entrance animations */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(18px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.anim-up{animation:fadeUp .65s cubic-bezier(.22,1,.36,1) both}
+.delay-1{animation-delay:.08s}
+.delay-2{animation-delay:.16s}
+
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:.45rem;
+  margin-top:2rem;padding:.35rem .85rem;border-radius:999px;
+  background:rgba(20,99,255,.14);border:1px solid rgba(79,140,255,.32);
+  color:#a8c7ff;font-size:.86rem;font-weight:600;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:#4f8cff;box-shadow:0 0 10px #4f8cff}
+
+h1{
+  font-size:clamp(2.1rem,6.5vw,3rem);
+  line-height:1.22;
+  margin:1rem 0 .85rem;
+  letter-spacing:-.02em;
+}
+h1 span{
+  background:linear-gradient(90deg,#6aa2ff,#1463ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+h2{font-size:1.5rem;margin:3.25rem 0 1rem;letter-spacing:-.01em}
+p{margin:0;color:var(--mute)}
+
+.row{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.6rem 0 1rem}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+  text-decoration:none;cursor:pointer;
+  padding:.9rem 1.35rem;border-radius:14px;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));
+  color:var(--fg);font:600 .98rem "IBM Plex Sans Thai",sans-serif;
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .25s ease,border-color .2s ease,background .2s ease;
+}
+.btn:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(110,164,255,.55)}
+.btn:active:not(:disabled){transform:translateY(0) scale(.98)}
+.main{
+  background:linear-gradient(180deg,#2f78ff,#1463ff);
+  border-color:rgba(130,180,255,.45);
+  color:#fff;
+  box-shadow:var(--glow);
+}
+.main:hover:not(:disabled){box-shadow:0 22px 50px rgba(20,99,255,.45)}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+
+.checks{display:flex;flex-wrap:wrap;gap:1rem;font-size:.9rem;color:#b8c8e8;margin-top:.5rem}
+
+/* 3D-ish Addon Card */
+.card{
+  position:relative;
+  background:linear-gradient(165deg,rgba(28,44,82,.75),rgba(12,19,36,.95));
+  border:1px solid rgba(92,148,255,.32);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);
+  transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,border-color .35s ease;
+}
+.card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(120,175,255,.65);
+  box-shadow:0 32px 75px rgba(0,0,0,.65),0 0 36px rgba(20,99,255,.22);
+}
+.shot{
+  position:relative;
+  height:14.5rem;
+  background:
+    radial-gradient(circle at 50% 35%,rgba(47,120,255,.35),transparent 65%),
+    repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0 12px,transparent 12px 24px),
+    #060a13;
+  display:grid;place-items:center;
+  border-bottom:1px solid var(--line);
+  overflow:hidden;
+}
+.shot-label{
+  padding:.55rem 1rem;border-radius:999px;
+  background:rgba(10,16,30,.75);border:1px solid rgba(130,170,255,.35);
+  color:#a8c7ff;font-size:.92rem;font-weight:600;
+  backdrop-filter:blur(8px);
+}
+.body{padding:1.5rem}
+.tag{
+  display:inline-flex;align-items:center;gap:.35rem;
+  background:var(--soft);color:#9bc0ff;
+  border:1px solid rgba(79,140,255,.3);
+  border-radius:999px;padding:.18rem .8rem;font-size:.82rem;font-weight:600;
+}
+.body h3{margin:.75rem 0 .4rem;font-size:1.3rem}
+.card-actions{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.25rem}
+.card-actions .btn{width:100%}
+
+/* Step blocks */
+.steps{display:grid;gap:.85rem}
+.step{
+  display:flex;align-items:flex-start;gap:.95rem;
+  padding:1rem 1.15rem;border-radius:16px;
+  background:var(--card);border:1px solid var(--line);
+}
+.num{
+  flex:0 0 auto;width:30px;height:30px;border-radius:999px;
+  display:grid;place-items:center;
+  background:var(--soft);color:#8ab6ff;font-weight:700;font-size:.88rem;
+  border:1px solid rgba(79,140,255,.35);
+}
+
+/* Accordion */
+details.acc{
+  margin-top:.85rem;border-radius:16px;
+  background:var(--card);border:1px solid var(--line);overflow:hidden;
+}
+details.acc summary{
+  list-style:none;cursor:pointer;padding:1rem 1.15rem;font-weight:600;
+  display:flex;justify-content:space-between;align-items:center;
+}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc[open] summary{border-bottom:1px solid var(--line);color:#9ec2ff}
+details.acc .acc-body{padding:1rem 1.15rem;color:var(--mute);font-size:.95rem}
+
+/* Modal / Popup with smooth animation */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:50;
+  display:grid;place-items:center;padding:1rem;
+  background:rgba(3,6,14,.72);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;visibility:hidden;
+  transition:opacity .26s ease,visibility .26s ease;
+}
+.modal-backdrop.open{opacity:1;visibility:visible}
+.modal{
+  width:100%;max-width:34rem;
+  background:linear-gradient(170deg,#16223e,#0c1324);
+  border:1px solid rgba(110,164,255,.42);
+  border-radius:24px;overflow:hidden;
+  box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 40px rgba(20,99,255,.25);
+  transform:translateY(22px) scale(.95);
+  transition:transform .32s cubic-bezier(.22,1,.36,1);
+}
+.modal-backdrop.open .modal{transform:translateY(0) scale(1)}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem 1.35rem;border-bottom:1px solid var(--line);
+}
+.modal-head h3{margin:0;font-size:1.15rem}
+.close-btn{
+  width:36px;height:36px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(255,255,255,.05);
+  color:var(--fg);font-size:1.1rem;cursor:pointer;
+}
+.modal-body{padding:1.35rem;display:grid;gap:1rem}
+.meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.meta-box{
+  padding:.75rem .9rem;border-radius:14px;
+  background:rgba(255,255,255,.03);border:1px solid var(--line);
+}
+.meta-box small{display:block;color:var(--mute);font-size:.78rem}
+.meta-box strong{font-size:.96rem;color:#dce9ff}
+
+footer{
+  max-width:44rem;margin:3.5rem auto 2rem;padding:0 1.25rem;
+  color:var(--mute);font-size:.86rem;text-align:center;
+}
+@media(max-width:520px){
+  .card-actions{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="logo" aria-hidden="true"></span>Siegfriedmod2</div>
+    <span class="pill-badge">Bedrock Edition</span>
+  </div>
+</header>
+
+<main>
+  <div class="hero-kicker anim-up"><span class="dot"></span>อัปเดตคลังแอดออนใหม่</div>
+  <h1 class="anim-up delay-1">รวมแอดออน <span>Minecraft Bedrock</span> พร้อมโหลด</h1>
+  <p class="anim-up delay-2">แอดออนและมอดสำหรับ Minecraft Bedrock พร้อมรายละเอียด หน้าต่างพรีวิว และวิธีติดตั้งที่ทำตามได้</p>
+
+  <div class="row anim-up delay-2">
+    <a class="btn main" href="#mod">ดูแอดออน</a>
+    <a class="btn" href="#how">วิธีติดตั้ง</a>
+  </div>
+
+  <div class="checks anim-up delay-2">
+    <span>✓ สำหรับ Minecraft Bedrock</span>
+    <span>✓ ติดตั้งด้วยไฟล์ .mcaddon</span>
+  </div>
+
+  <h2 id="mod">แอดออนทั้งหมด</h2>
+  <article class="card">
+    <div class="shot">
+      <div class="shot-label">รูปหรือคลิปตัวอย่างแอดออน</div>
+    </div>
+    <div class="body">
+      <span class="tag">กำลังพัฒนา</span>
+      <h3>Defense Armory / MCA 1</h3>
+      <p>รายละเอียดและความสามารถของแอดออนจะอัปเดตที่นี่ กดดูรายละเอียดเพื่อเปิดหน้าต่างพรีวิว</p>
+      <div class="card-actions">
+        <button class="btn" type="button" onclick="openModal()">ดูรายละเอียด</button>
+        <button class="btn main" type="button" disabled>ดาวน์โหลดเร็วๆ นี้</button>
+      </div>
+    </div>
+  </article>
+
+  <details class="acc">
+    <summary>จุดเด่นของชุดนี้ <span>▾</span></summary>
+    <div class="acc-body">รองรับการเปิดใช้งานผ่านไฟล์ .mcaddon แยกแพ็กชัดเจน พร้อมอัปเดตแพตช์และรายการไอเทมในหน้าต่างรายละเอียด</div>
+  </details>
+
+  <h2 id="how">วิธีติดตั้ง</h2>
+  <div class="steps">
+    <div class="step"><div class="num">01</div><div><strong>ดาวน์โหลดไฟล์ .mcaddon</strong><p>เก็บไฟล์ไว้ในเครื่องหรือโฟลเดอร์ Downloads</p></div></div>
+    <div class="step"><div class="num">02</div><div><strong>เปิดไฟล์ด้วย Minecraft Bedrock</strong><p>แตะไฟล์เพื่อให้นำเข้า Behavior / Resource Pack อัตโนมัติ</p></div></div>
+    <div class="step"><div class="num">03</div><div><strong>เปิดใช้มอดในการตั้งค่าของโลก</strong><p>เข้าไปเปิดใช้งานทั้งสองแพ็กก่อนกดเข้าเล่น</p></div></div>
+  </div>
+</main>
+
+<!-- Modal Popup -->
+<div class="modal-backdrop" id="modModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="backdropClose(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Defense Armory / MCA 1</h3>
+      <button class="close-btn" type="button" aria-label="ปิดหน้าต่าง" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>หน้าต่างรายละเอียดแอดออน สามารถใส่บันทึกแพตช์ รายการอาวุธ/ระบบ และลิงก์โหลดจริงได้เมื่อพร้อม</p>
+      <div class="meta-grid">
+        <div class="meta-box"><small>แพลตฟอร์ม</small><strong>Minecraft Bedrock</strong></div>
+        <div class="meta-box"><small>สถานะ</small><strong>กำลังพัฒนา</strong></div>
+        <div class="meta-box"><small>รูปแบบไฟล์</small><strong>.mcaddon</strong></div>
+        <div class="meta-box"><small>การตั้งค่า</small><strong>เปิดแพ็กในโลก</strong></div>
+      </div>
+      <div class="row" style="margin:.25rem 0 0">
+        <button class="btn main" type="button" style="flex:1" disabled>รอปล่อยไฟล์ดาวน์โหลด</button>
+        <button class="btn" type="button" onclick="closeModal()">ปิด</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>Siegfriedmod2 — คลังแอดออน Minecraft Bedrock</footer>
+
+<script>
+const modal = document.getElementById('modModal');
+function openModal(){
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+function backdropClose(e){
+  if(e.target === modal) closeModal();
+}
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeModal();
+});
+</script>
+</body>
+</html>
