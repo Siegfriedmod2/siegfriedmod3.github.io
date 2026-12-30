@@ -111,11 +111,11 @@ document.addEventListener('click',ev=>{
 document.addEventListener('focusin',e=>{if(!e.target.closest('header'))clearMenus()});
 const narrow=matchMedia('(max-width:880px)');
 narrow.addEventListener('change',clearMenus);
-const info=[['mod',q('nav a[href="#mod"]')],['explore',addBtn],['how',q('nav a[href="#how"]')],['faq',q('nav a[href="#faq"]')]];
+const info=[['mod',addBtn],['how',q('nav a[href="#how"]')],['faq',q('nav a[href="#faq"]')]];
 function active(){
  let selected=0;
  info.forEach(([id],n)=>{if(q('#'+id).getBoundingClientRect().top<=125)selected=n});
- if(window.scrollY>0&&window.innerHeight+window.scrollY>=html.scrollHeight-3)selected=3;
+ if(window.scrollY>0&&window.innerHeight+window.scrollY>=html.scrollHeight-3)selected=info.length-1;
  info.forEach(([,el],n)=>{if(n===selected)el.setAttribute('aria-current','location');else el.removeAttribute('aria-current')});
 }
 let frame;
