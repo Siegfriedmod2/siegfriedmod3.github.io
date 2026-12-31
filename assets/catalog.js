@@ -17,7 +17,7 @@ const state = {
 const entries = window.SIEGFRIED_MODS, groups = new Map(entries.map(m=>[m.category[1],m.category]));
 const canDownload = m => m.status==='available' && /^[\w.-]+\.mcaddon$/i.test(m.file||'');
 const downloadPath = m => './downloads/'+encodeURIComponent(m.file);
-const cover = m => './assets/'+m.id+'.webp';
+const cover = m => './assets/'+m.id+'.webp?v=forge3';
 const status = m => canDownload(m)?'available':m.status==='concept'?'concept':'building';
 const icons = name => '<svg class="ic" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 const text = value => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -51,6 +51,7 @@ function updateCount(){
   badge.textContent=saved.size;
 }
 let pendingRender=false;
+$('[data-filter="building"]').hidden=!entries.some(m=>status(m)==='building');
 function toggleBookmark(id){
   const m=entries.find(item=>item.id===id);
   if(!m)return;
@@ -77,17 +78,19 @@ function categoryText(m){
   const extra=m.version?'v'+m.version:m.subtitle;
   return '<span class="genre">'+icons(m.icon)+text(pick(m.category))+(extra?'<span>'+text(extra)+'</span>':'')+'</span>';
 }
+function talk(m){
+  const title=t('ความคิดเห็น','Comments');
+  return '<button type="button" class="talk" data-discuss="'+m.id+'" aria-haspopup="dialog" aria-label="'+title+' • '+text(m.title)+'">'+icons('chat')+'<span>'+title+'</span><span class="nComments" hidden></span></button>';
+}
 function card(m,idx){
   const action=m.page?'a':'button';
   const destination=m.page?'href="'+text(m.page)+'"':'type="button" aria-haspopup="dialog" data-view="'+m.id+'"';
   const direct=canDownload(m)?'<a class="quick" href="'+downloadPath(m)+'" download="'+text(m.file)+'" aria-label="'+t('ดาวน์โหลด ','Download ')+text(m.title)+'" title="'+t('ดาวน์โหลด','Download')+'">'+icons('download')+'</a>':'';
-  return '<article class="mod-card" data-id="'+m.id+'">'+
+  return '<article class="mod-card" data-id="'+m.id+'" style="--n:'+idx%3+'">'+
     '<div class="thumb"><img alt="" src="'+cover(m)+'" decoding="async" '+(idx<3?'':'loading="lazy"')+'>'+badge(m)+'</div>'+
     '<button class="saveBtn" type="button" data-mark="'+m.id+'">'+icons('bookmark')+'</button>'+
-    '<div class="caption">'+
-      '<h3><'+action+' class="openMod" '+destination+'>'+text(m.title)+'</'+action+'></h3>'+
-      categoryText(m)+(direct||'<span class="go">'+icons('arrow')+'</span>')+
-    '</div></article>';
+    '<div class="caption"><h3><'+action+' class="openMod" '+destination+'>'+text(m.title)+'</'+action+'></h3>'+
+    categoryText(m)+'</div><div class="cardActions">'+talk(m)+direct+'</div></article>';
 }
 function normalize(s){return s.toLowerCase().normalize('NFC').replace(/\s+/g,' ').trim()}
 function getResults(){
@@ -117,6 +120,8 @@ function render(){
   if(filter==='concept')lines.push(t('แนวคิดตัวอย่าง ยังไม่มีไฟล์ดาวน์โหลด','Example ideas only. No download files.'));
   note.textContent=lines.join(' · ');
   list.innerHTML=results.map(card).join('');
+  window.sgObserve?.(list);
+  window.sgCounts?.();
   all('.saveBtn').forEach((b,i)=>updateIcon(b,results[i]));
   $('#resultCount').textContent=t('พบ '+results.length+' รายการ',results.length+' results');
   $('#empty').hidden=!!results.length;
@@ -147,6 +152,7 @@ function showDetails(id){
   $('#detailBody').innerHTML='<div class="detailCover"><img src="'+cover(m)+'" alt="">'+badge(m)+'</div>'+
     '<div class="about">'+categoryText(m)+'<h2 id="detailTitle">'+text(m.title)+'</h2><p>'+text(pick(m.summary))+'</p>'+action+
     '<button type="button" class="btn secondary saveWide" data-mark="'+m.id+'"></button></div>';
+  $('.about').insertAdjacentHTML('beforeend',talk(m));
   updateIcon($('.saveWide'),m);
   dialog.showModal();
   dialog.scrollTop=0;
@@ -208,7 +214,7 @@ function steps(){
 for(const b of all('[data-os]'))b.onclick=()=>{os=b.dataset.os;steps()};
 function theme(dark){
   html.dataset.theme=dark?'dark':'light';
-  $('meta[name="theme-color"]').content=dark?'#101929':'#ffffff';
+  $('meta[name="theme-color"]').content=dark?'#101011':'#f7f6f3';
   $('#theme').setAttribute('aria-pressed',String(dark));
 }
 $('#theme').onclick=()=>{theme(html.dataset.theme!=='dark');write('theme',html.dataset.theme)};
@@ -233,13 +239,13 @@ document.addEventListener('click',e=>{if(!e.target.closest('#menuBtn,#langBtn'))
 document.addEventListener('focusin',e=>{if(!e.target.closest('header'))closeMenus()});
 matchMedia('(max-width:880px)').addEventListener('change',closeMenus);
 document.addEventListener('keydown',e=>{
-  if(dialog.open)return;
+  if(document.querySelector("dialog[open]"))return;
   if(e.key==='Escape'){
     if(!$('#langs').hidden)langs.focus();
     if($('#nav').classList.contains('open'))menu.focus();
     closeMenus();
   }else if(e.key==='/'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&e.target!==query&&e.target!==category){
-    e.preventDefault();closeMenus();query.focus();query.select();$('#mod').scrollIntoView({block:'start'});
+    e.preventDefault();closeMenus();query.focus();query.select();query.scrollIntoView({block:'center'});
   }
 });
 function translate(){
@@ -280,7 +286,7 @@ window.addEventListener('hashchange',()=>{
   activeNav();
 });
 window.addEventListener('pageshow',e=>{
-  if(e.persisted){saved=bookmarks();language=read('language')==='en'?'en':'th';theme(read('theme')==='dark');translate()}
+  if(e.persisted){saved=bookmarks();language=read('language')==='en'?'en':'th';theme(read('theme')!=='light');translate()}
 });
 theme(html.dataset.theme==='dark');
 translate();

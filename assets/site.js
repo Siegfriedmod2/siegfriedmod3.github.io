@@ -16,7 +16,7 @@ all('[data-download]').forEach(el=>el.href=modUrl);
 const themeButton=q('#theme');
 function theme(dark){
   html.dataset.theme=dark?'dark':'light';
-  q('meta[name="theme-color"]').content=dark?'#101929':'#ffffff';
+  q('meta[name="theme-color"]').content=dark?'#101011':'#f7f6f3';
   themeButton.setAttribute('aria-pressed',String(dark));
 }
 theme(html.dataset.theme==='dark');
@@ -126,9 +126,7 @@ let mode='preview', page=0, side=0, lastFocus;
 const length=()=>mode==='preview'?maps.length+1:4;
 function renderDialog(focus){
  let content='';
- if(mode==='defense'){
-  content='<div class="inside empty">'+img('attack')+'<span class="eyebrow">'+t('กำลังพัฒนา','In development')+'</span><h2 id="detailTitle">Defense Armory / MCA 1</h2><p>'+t('แอดออนสำหรับ Minecraft Bedrock ชุดนี้ยังไม่เปิดให้ดาวน์โหลด เมื่อพร้อมแล้วจะมีไฟล์และรายละเอียดอยู่ในหน้านี้','This Minecraft Bedrock add-on is in development. The download and release notes will appear here when it is ready.')+'</p></div>';
- }else{
+ {
   const preview=mode==='preview', duel=preview&&page===0, unit=mode==='units';
   const item=duel?units[1]:unit?units[page]:maps[preview?page-1:page];
   const images=duel?img('knight0')+img('knight1'):img(item.key+(unit?side:''));
@@ -163,7 +161,6 @@ function turn(by,focus){
 }
 q('#cards').onclick=ev=>{const b=ev.target.closest('[data-index]');if(b)show(group,+b.dataset.index)};
 q('[data-preview]').onclick=()=>show('preview');
-all('[data-defense]').forEach(b=>b.onclick=()=>show('defense'));
 q('.dlgClose').onclick=()=>dialog.close();
 dialog.onclose=()=>{body.replaceChildren();if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})};
 dialog.onclick=ev=>{
@@ -185,8 +182,9 @@ dialog.addEventListener('touchend',ev=>{
  touch=null;
 },{passive:true});
 document.addEventListener('keydown',e=>{
+ if(document.querySelector('#feedback[open]'))return;
  if(dialog.open){
-  if(mode!=='defense'&&['ArrowLeft','ArrowRight'].includes(e.key)){
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){
    e.preventDefault();const dir=e.key==='ArrowLeft'?-1:1;turn(dir,dir===1?'.next':'.prev');
   }
  }else if(e.key==='Escape'){

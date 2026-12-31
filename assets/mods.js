@@ -11,12 +11,6 @@ window.SIEGFRIED_MODS = [
     tags: 'battle simulator tactics sandbox สงคราม จัดทัพ กองทัพ โรมัน อัศวิน รบ ปราสาท เบดร็อก 26.71'
   },
   {
-    id: 'defense-armory', title: 'Defense Armory', subtitle: 'MCA 1', status: 'building',
-    category: ['อุปกรณ์', 'Equipment'], icon: 'shield',
-    summary: ['โปรเจกต์แอดออนแนวชุดเกราะและอุปกรณ์ป้องกันตัวสำหรับโลก Bedrock ภาพปกเป็นภาพแนวคิด รายการไอเทมยังอยู่ระหว่างออกแบบ', 'A Bedrock project about armor and defensive gear. The cover is concept art, and the item list is still being designed.'],
-    tags: 'armor armour shield gear ดาบ โล่ ชุดเกราะ อาวุธ'
-  },
-  {
     id: 'sky-isles', title: 'Sky Isles', status: 'concept',
     category: ['ผจญภัย', 'Adventure'], icon: 'map',
     summary: ['ลองจินตนาการถึงเส้นทางสำรวจหมู่เกาะลอยฟ้า แต่ละเกาะมีชิ้นส่วนแผนที่ซ่อนอยู่ เก็บให้ครบเพื่อหาทางเข้าปราสาทเหนือเมฆ', 'Imagine exploring a chain of floating islands. A map fragment hidden on each one reveals the route to a castle above the clouds.'],
